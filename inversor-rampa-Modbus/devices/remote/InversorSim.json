@@ -1,0 +1,116 @@
+{
+  "name": "InversorSim",
+  "protocol": "modbus-tcp",
+  "modbusTcpConfig": {
+    "host": "192.168.10.20",
+    "port": 5020,
+    "timeout": 1000,
+    "slaveId": 1,
+    "ioGroups": [
+      {
+        "id": "43c82fbb-42a3-4858-9564-3b8977d079e1",
+        "name": "CmdMotor",
+        "functionCode": "5",
+        "cycleTime": 100,
+        "offset": "0",
+        "length": 1,
+        "errorHandling": "keep-last-value",
+        "ioPoints": [
+          {
+            "id": "CmdMotor_0",
+            "name": "CmdMotor_0",
+            "type": "Digital Output (Single Coil)",
+            "iecLocation": "%QX0.0",
+            "alias": "Motor"
+          }
+        ]
+      },
+      {
+        "id": "712b94ae-290b-4f5e-995a-5e61f0286f63",
+        "name": "RefVel",
+        "functionCode": "6",
+        "cycleTime": 100,
+        "offset": "0",
+        "length": 1,
+        "errorHandling": "keep-last-value",
+        "ioPoints": [
+          {
+            "id": "RefVel_0",
+            "name": "RefVel_0",
+            "type": "Analog Output (Single Register)",
+            "iecLocation": "%QW0",
+            "alias": "Vel"
+          }
+        ]
+      },
+      {
+        "id": "c6024ef4-b424-41c9-8667-42a0535ae928",
+        "name": "Emergencia",
+        "functionCode": "2",
+        "cycleTime": 100,
+        "offset": "0",
+        "length": 1,
+        "errorHandling": "keep-last-value",
+        "ioPoints": [
+          {
+            "id": "Emergencia_0",
+            "name": "Emergencia_0",
+            "type": "Digital Input (Discrete Input)",
+            "iecLocation": "%IX0.0",
+            "alias": "Emergencia"
+          }
+        ]
+      },
+      {
+        "id": "ee3cbdde-fe2b-4447-b0d3-01c3ae65d104",
+        "name": "StatusInv",
+        "functionCode": "4",
+        "cycleTime": 100,
+        "offset": "0",
+        "length": 2,
+        "errorHandling": "keep-last-value",
+        "ioPoints": [
+          {
+            "id": "StatusInv_0",
+            "name": "StatusInv_0",
+            "type": "Analog Input (Input Register)",
+            "iecLocation": "%IW0",
+            "alias": ""
+          },
+          {
+            "id": "StatusInv_1",
+            "name": "StatusInv_1",
+            "type": "Analog Input (Input Register)",
+            "iecLocation": "%IW1",
+            "alias": ""
+          }
+        ]
+      },
+      {
+        "id": "815bfd33-667f-49a9-84bf-7f1324eb0467",
+        "name": "Botoes",
+        "functionCode": "1",
+        "cycleTime": 100,
+        "offset": "1",
+        "length": 2,
+        "errorHandling": "keep-last-value",
+        "ioPoints": [
+          {
+            "id": "Botoes_0",
+            "name": "Botoes_0",
+            "type": "Digital Input (Coil Status)",
+            "iecLocation": "%IX0.1",
+            "alias": ""
+          },
+          {
+            "id": "Botoes_1",
+            "name": "Botoes_1",
+            "type": "Digital Input (Coil Status)",
+            "iecLocation": "%IX0.2",
+            "alias": ""
+          }
+        ]
+      }
+    ]
+  }
+}
