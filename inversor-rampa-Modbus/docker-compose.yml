@@ -1,0 +1,29 @@
+# OpenPLC Runtime v4 para o projeto inversor-rampa-Modbus
+#
+#   docker compose up -d      inicia
+#   docker compose logs -f    acompanha
+#   docker compose down       para
+#
+# Porta no host:
+#   8443  API REST usada pelo OpenPLC Editor para enviar o programa.
+#         Nao e interface web; nao abra no navegador.
+#
+# O runtime e mestre Modbus TCP: le e escreve no simulador (inversor_simulador.py,
+# porta 5020, rodando no Mac) pelo Remote Device "InversorSim". O painel web
+# (painel_web.py) conversa com o simulador direto, sem passar pelo runtime.
+
+services:
+  openplc-runtime:
+    image: ghcr.io/autonomy-logic/openplc-runtime:latest
+    container_name: openplc-runtime-inversor
+    restart: unless-stopped
+    cap_add:
+      - SYS_NICE
+      - SYS_RESOURCE
+    ports:
+      - "8443:8443"     # API REST do Editor
+    volumes:
+      - openplc-runtime-inversor-data:/var/run/runtime
+
+volumes:
+  openplc-runtime-inversor-data:

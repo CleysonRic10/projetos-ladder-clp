@@ -146,15 +146,7 @@ async function post(url){
   if(!j.ok) document.getElementById('aviso').textContent = 'Falha ao enviar comando (simulador conectado?)';
   else document.getElementById('aviso').textContent = '';
 }
-// LIGA funciona enquanto o botao estiver pressionado (o ladder nao tem selo).
-const botaoLiga = document.getElementById('liga');
-const pressionaLiga = () => post('/ligar');
-const soltaLiga = () => post('/soltar');
-botaoLiga.addEventListener('mousedown', pressionaLiga);
-botaoLiga.addEventListener('mouseup', soltaLiga);
-botaoLiga.addEventListener('mouseleave', soltaLiga);
-botaoLiga.addEventListener('touchstart', e => { e.preventDefault(); pressionaLiga(); });
-botaoLiga.addEventListener('touchend', e => { e.preventDefault(); soltaLiga(); });
+document.getElementById('liga').onclick = () => post('/ligar');
 document.getElementById('desliga').onclick = () => post('/desliga');
 document.getElementById('emerg').onclick = () => post('/emergencia');
 async function atualiza(){
@@ -225,9 +217,11 @@ def cria_handler(sim):
         def do_POST(self):
             # Os pulsos rodam em outra thread para nao travar a pagina.
             if self.path == "/ligar":
-                self._json({"ok": sim.escreve_coil(COIL_BTN_LIGA, True)})
+                threading.Thread(target=sim.pulso, args=(COIL_BTN_LIGA, PULSO_LIGA_S), daemon=True).start()
+                self._json({"ok": True})
             elif self.path == "/soltar":
-                self._json({"ok": sim.escreve_coil(COIL_BTN_LIGA, False)})
+                # LIGA agora e pulso (ver /ligar); soltar nao mexe no coil
+                self._json({"ok": True})
             elif self.path == "/desliga":
                 threading.Thread(target=sim.pulso, args=(COIL_BTN_DESLIGA, PULSO_DESLIGA_S), daemon=True).start()
                 self._json({"ok": True})
