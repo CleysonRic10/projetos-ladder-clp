@@ -2,7 +2,7 @@
   "name": "InversorSim",
   "protocol": "modbus-tcp",
   "modbusTcpConfig": {
-    "host": "192.168.64.4",
+    "host": "192.168.10.20",
     "port": 5020,
     "timeout": 1000,
     "slaveId": 1,
