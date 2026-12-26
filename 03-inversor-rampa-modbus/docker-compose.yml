@@ -1,30 +1,82 @@
-name: inversor-rampa-modbus
-# OpenPLC Runtime v4 para o projeto inversor-rampa-Modbus
+# Bancada completa do projeto inversor-rampa-Modbus: CLP + simulador + painel.
+# Roda igual no Mac e na VM Ubuntu.
 #
-#   docker compose up -d      inicia
-#   docker compose logs -f    acompanha
-#   docker compose down       para
+#   docker compose up -d --build    inicia (ou atualiza)
+#   docker compose stop             para
+#   docker compose logs -f          acompanha
+#   docker compose down -v          APAGA TUDO (programa, usuario e senha do CLP)
 #
-# Porta no host:
-#   8443  API REST usada pelo OpenPLC Editor para enviar o programa.
-#         Nao e interface web; nao abra no navegador.
+# Portas no host:
+#   8443  API usada pelo OpenPLC Editor (nao e pagina web)
+#   8000  painel web
+#   5020  Modbus TCP do simulador (para Wireshark e testes)
 #
-# O runtime e mestre Modbus TCP: le e escreve no simulador (inversor_simulador.py,
-# porta 5020, rodando no Mac) pelo Remote Device "InversorSim". O painel web
-# (painel_web.py) conversa com o simulador direto, sem passar pelo runtime.
+# No Editor, o Remote Device "InversorSim" usa Host 192.168.10.20, porta 5020.
+# Esse IP e da rede interna do Docker: nao muda se o IP da VM mudar.
+
+# Nome fixo: sem ele, o Docker usa o nome da pasta, e renomear a pasta
+# criaria volumes novos e vazios.
+name: inversor-lab
 
 services:
-  openplc-runtime:
+  clp:
     image: ghcr.io/autonomy-logic/openplc-runtime:latest
-    container_name: openplc-runtime-inversor
-    restart: unless-stopped
+    container_name: inversor-clp
+    restart: always
     cap_add:
       - SYS_NICE
       - SYS_RESOURCE
     ports:
-      - "8443:8443"     # API REST do Editor
+      - "8443:8443"
     volumes:
-      - openplc-runtime-inversor-data:/var/run/runtime
+      - clp-dados:/var/run/runtime    # usuario e senha
+      # Programa compilado e configuracao Modbus. A imagem guarda isso em
+      # /workdir, fora do volume acima; sem esta linha, recriar o container
+      # apaga o programa. Para atualizar a versao do runtime e preciso apagar
+      # este volume e enviar o programa de novo pelo Editor.
+      - clp-programa:/workdir
+    networks:
+      rede_clp:
+        ipv4_address: 192.168.10.10
+
+  simulador:
+    build: .
+    image: inversor-lab-python
+    container_name: inversor-simulador
+    restart: always
+    command: ["python", "-u", "inversor_simulador.py"]
+    ports:
+      - "5020:5020"
+    logging: &log
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
+    networks:
+      rede_clp:
+        ipv4_address: 192.168.10.20
+
+  painel:
+    build: .
+    image: inversor-lab-python
+    container_name: inversor-painel
+    restart: always
+    command: ["python", "-u", "painel_web.py",
+              "--host-modbus", "192.168.10.20",
+              "--host-web", "0.0.0.0"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      - simulador
+    logging: *log
+    networks:
+      rede_clp:
+        ipv4_address: 192.168.10.30
+
+networks:
+  rede_clp:
+    ipam:
+      config:
+        - subnet: 192.168.10.0/24
 
 volumes:
-  openplc-runtime-inversor-data:
+  clp-dados:
+  clp-programa:
