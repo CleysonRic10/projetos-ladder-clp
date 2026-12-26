@@ -1,3 +1,4 @@
+name: inversor-rampa-modbus
 # OpenPLC Runtime v4 para o projeto inversor-rampa-Modbus
 #
 #   docker compose up -d      inicia
